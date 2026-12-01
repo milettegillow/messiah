@@ -371,18 +371,67 @@ h1 a:hover {
   }
 }
 
-/* ---- Tabs ---- */
-.tab {
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  padding: 0.5rem 0.25rem;
-  border-bottom: 2px solid transparent;
-  color: var(--color-cream);
-  cursor: pointer;
-  background: none;
+/* ---- Folder tabs (results) ---- */
+.folder-tabs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  min-width: 0;
+  padding-left: 0.5rem;
+  margin-bottom: -1px; /* overlap the panel's top border */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
 }
-.tab[aria-selected='true'] {
-  border-bottom-color: var(--color-gold);
-  color: var(--color-gold);
-  font-weight: 700;
+.folder-tabs::-webkit-scrollbar {
+  display: none;
+}
+.folder-tab {
+  flex: none;
+  white-space: nowrap;
+  margin-top: 4px; /* inactive tabs sit lower */
+  padding: 0.6rem 1.15rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: rgba(243, 234, 216, 0.7);
+  background: #110d0b;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.folder-tab:hover {
+  background: #1b1511;
+  color: var(--color-cream);
+}
+.folder-tab:focus-visible {
+  outline: 2px solid var(--color-gold-bright);
+  outline-offset: -3px;
+}
+.folder-tab[aria-selected='true'] {
+  margin-top: 0;
+  /* Same box height as inactive tabs plus the 4px lift; the missing bottom border covers the panel edge. */
+  padding: calc(0.6rem + 2px) 1.15rem calc(0.6rem + 1px);
+  color: var(--color-cream);
+  background: var(--color-panel);
+  border-top: 3px solid var(--color-gold);
+  border-bottom: 0;
+}
+.folder-panel {
+  position: relative;
+  padding: 0.75rem;
+  background: var(--color-panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+}
+@media (min-width: 768px) {
+  .folder-panel {
+    padding: 1rem;
+  }
+}
+/* Tier rows inside the panel sit on a slightly deeper ground so they read as rows. */
+.folder-panel .tier-row {
+  background: #1a1410;
 }

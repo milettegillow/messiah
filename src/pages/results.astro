@@ -5,26 +5,30 @@ import { TIERS } from '../lib/tiers';
 
 <Base title="Results · Rate the Messiah chorus numbers">
   <section id="results" hidden>
-    <div class="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-      <div role="tablist" class="flex gap-5" id="tabs">
-        <button class="tab" role="tab" data-group="all" aria-selected="true">Everyone</button>
-        <button class="tab" role="tab" data-group="choir" aria-selected="false" hidden>Le Concert d'Astrée only</button>
+    <div class="flex items-end gap-4">
+      <div role="tablist" class="folder-tabs" id="tabs">
+        <button class="folder-tab" role="tab" id="tab-me" data-tab="me" aria-controls="panel" aria-selected="false">Me</button>
+        <button class="folder-tab" role="tab" id="tab-everyone" data-tab="everyone" aria-controls="panel" aria-selected="true">Everyone</button>
+        <button class="folder-tab" role="tab" id="tab-choir" data-tab="choir" aria-controls="panel" aria-selected="false" hidden>Concert d'Astrée tour ♥︎</button>
       </div>
-      <a href="/">Change my ranking</a>
+      <a href="/" class="ml-auto hidden shrink-0 pb-2 md:block">Change my ranking</a>
     </div>
 
-    <p id="voters" class="mb-3"></p>
-
-    <div id="result-tiers">
-      {
-        TIERS.map((t) => (
-          <div class={`tier-row tier-${t}`}>
-            <div class="tier-label">{t}</div>
-            <div class="tier-cards" data-result-tier={t} />
-          </div>
-        ))
-      }
+    <div id="panel" role="tabpanel" class="folder-panel">
+      <p id="voters" class="mb-3"></p>
+      <div id="result-tiers">
+        {
+          TIERS.map((t) => (
+            <div class={`tier-row tier-${t}`}>
+              <div class="tier-label">{t}</div>
+              <div class="tier-cards" data-result-tier={t} />
+            </div>
+          ))
+        }
+      </div>
     </div>
+
+    <p class="mt-4 md:hidden"><a href="/">Change my ranking</a></p>
   </section>
   <p id="error" class="mt-4 text-center" role="alert" hidden></p>
 </Base>

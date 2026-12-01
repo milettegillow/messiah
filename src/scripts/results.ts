@@ -1,23 +1,24 @@
-import { movements } from '../data/movements';
-import type { ResultsResponse } from '../lib/tiers';
+import { movements, movementIds } from '../data/movements';
+import type { Ranking, ResultsResponse, Tier } from '../lib/tiers';
 import { lookup, session } from './session';
 import { canPlay, toggle, warmUp } from './player';
 
-type Group = 'all' | 'choir';
+type Tab = 'me' | 'everyone' | 'choir';
+const TABS: Tab[] = ['me', 'everyone', 'choir'];
+const GROUP: Record<Exclude<Tab, 'me'>, 'all' | 'choir'> = { everyone: 'all', choir: 'choir' };
 
 const byId = new Map(movements.map((m) => [m.id, m]));
 
-function cardFor(id: string, mean: number): HTMLElement {
+function cardFor(id: string, mean: number | null): HTMLElement {
   const m = byId.get(id)!;
   const el = document.createElement('div');
   el.className = 'card';
-  if (m.youtubeId) el.classList.add('cursor-pointer');
-  else el.style.cursor = 'default';
+  el.style.cursor = m.youtubeId ? 'pointer' : 'default';
   el.dataset.card = '';
   el.dataset.id = id;
   el.tabIndex = 0;
   el.setAttribute('role', 'button');
-  el.setAttribute('aria-label', `${m.number} ${m.title}, ${mean.toFixed(1)}`);
+  el.setAttribute('aria-label', mean === null ? `${m.number} ${m.title}` : `${m.number} ${m.title}, ${mean.toFixed(1)}`);
 
   const img = document.createElement('img');
   img.src = m.image;
@@ -33,11 +34,15 @@ function cardFor(id: string, mean: number): HTMLElement {
   const title = document.createElement('span');
   title.className = 'card-title';
   title.textContent = m.title;
-  const score = document.createElement('div');
-  score.className = 'card-mean';
-  score.textContent = mean.toFixed(1);
   text.append(num, title);
-  el.append(text, score);
+  el.appendChild(text);
+
+  if (mean !== null) {
+    const score = document.createElement('div');
+    score.className = 'card-mean';
+    score.textContent = mean.toFixed(1);
+    el.appendChild(score);
+  }
   return el;
 }
 
@@ -45,15 +50,17 @@ export async function initResults() {
   const section = document.getElementById('results')!;
   const errorEl = document.getElementById('error')!;
   const votersEl = document.getElementById('voters')!;
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-group]')];
+  const tabEls = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
   const rows = [...document.querySelectorAll<HTMLElement>('[data-result-tier]')];
 
   const email = session.email();
   if (!email) return window.location.replace('/');
 
-  const cache = new Map<Group, ResultsResponse>();
+  const cache = new Map<'all' | 'choir', ResultsResponse>();
+  let myRanking: Ranking = {};
+  let choirAllowed = false;
 
-  async function load(group: Group): Promise<ResultsResponse | null> {
+  async function load(group: 'all' | 'choir'): Promise<ResultsResponse | null> {
     if (cache.has(group)) return cache.get(group)!;
     const res = await fetch(`/api/results?email=${encodeURIComponent(email!)}&group=${group}`);
     if (res.status === 403) {
@@ -66,20 +73,49 @@ export async function initResults() {
     return data;
   }
 
-  function render(data: ResultsResponse) {
-    votersEl.textContent = `${data.voters} ${data.voters === 1 ? 'voter' : 'voters'}`;
+  function rowFor(tier: Tier) {
+    return rows.find((row) => row.dataset.resultTier === tier);
+  }
+
+  function renderMine() {
+    votersEl.hidden = true;
     for (const row of rows) row.replaceChildren();
-    const sorted = [...data.movements].sort((a, b) => b.mean - a.mean);
-    for (const r of sorted) {
-      rows.find((row) => row.dataset.resultTier === r.tier)?.appendChild(cardFor(r.id, r.mean));
+    for (const id of movementIds) {
+      const tier = myRanking[id];
+      if (tier) rowFor(tier)?.appendChild(cardFor(id, null));
     }
   }
 
-  async function select(group: Group) {
-    for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.group === group));
+  function renderConsensus(data: ResultsResponse) {
+    votersEl.hidden = false;
+    votersEl.textContent = `${data.voters} ${data.voters === 1 ? 'voter' : 'voters'}`;
+    for (const row of rows) row.replaceChildren();
+    const sorted = [...data.movements].sort((a, b) => b.mean - a.mean);
+    for (const r of sorted) rowFor(r.tier)?.appendChild(cardFor(r.id, r.mean));
+  }
+
+  function tabFromHash(): Tab {
+    const hash = window.location.hash.slice(1) as Tab;
+    if (!TABS.includes(hash)) return 'everyone';
+    if (hash === 'choir' && !choirAllowed) return 'everyone';
+    return hash;
+  }
+
+  let current: Tab | null = null;
+
+  async function select(tab: Tab) {
+    current = tab;
+    for (const t of tabEls) {
+      const on = t.dataset.tab === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+    }
+    document.getElementById('panel')!.setAttribute('aria-labelledby', `tab-${tab}`);
+    errorEl.hidden = true;
     try {
-      const data = await load(group);
-      if (data) render(data);
+      if (tab === 'me') return renderMine();
+      const data = await load(GROUP[tab]);
+      if (data && current === tab) renderConsensus(data);
     } catch (err) {
       errorEl.textContent = err instanceof Error ? err.message : 'Could not load results';
       errorEl.hidden = false;
@@ -89,10 +125,10 @@ export async function initResults() {
   try {
     const info = await lookup(email);
     if (!info.exists) return window.location.replace('/');
-    tabs.find((t) => t.dataset.group === 'choir')!.hidden = !info.isChoir;
-    const data = await load('all');
-    if (!data) return;
-    render(data);
+    myRanking = info.ranking ?? {};
+    choirAllowed = info.isChoir;
+    tabEls.find((t) => t.dataset.tab === 'choir')!.hidden = !choirAllowed;
+    await select(tabFromHash());
     section.hidden = false;
     warmUp();
   } catch {
@@ -101,7 +137,24 @@ export async function initResults() {
     return;
   }
 
-  for (const t of tabs) t.addEventListener('click', () => select(t.dataset.group as Group));
+  for (const t of tabEls) {
+    t.addEventListener('click', () => {
+      const tab = t.dataset.tab as Tab;
+      history.replaceState(null, '', `#${tab}`);
+      select(tab);
+    });
+  }
+  window.addEventListener('hashchange', () => select(tabFromHash()));
+
+  // Arrow keys move between visible tabs.
+  document.getElementById('tabs')!.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const visible = tabEls.filter((t) => !t.hidden);
+    const i = visible.findIndex((t) => t.dataset.tab === current);
+    const next = visible[(i + (e.key === 'ArrowRight' ? 1 : visible.length - 1)) % visible.length];
+    next.focus();
+    next.click();
+  });
 
   section.addEventListener('click', (e) => {
     const card = (e.target as HTMLElement).closest<HTMLElement>('[data-card]');
