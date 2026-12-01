@@ -15,8 +15,8 @@ import { TIERS } from '../lib/tiers';
     </div>
 
     <div id="panel" role="tabpanel" class="folder-panel">
-      <p id="voters" class="mb-3"></p>
-      <div id="result-tiers">
+      <p id="voters" class="voters"></p>
+      <div id="result-tiers" class="tier-panel tier-panel--flush">
         {
           TIERS.map((t) => (
             <div class={`tier-row tier-${t}`}>

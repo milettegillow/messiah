@@ -4,32 +4,36 @@
   --font-display: 'Playfair Display', Georgia, serif;
   --font-body: Georgia, 'Times New Roman', serif;
 
-  --color-walnut: #17120f;
-  --color-panel: #221a15;
+  --color-paper: #f5efe2;
+  --color-paper-dark: #e9dfc9;
+  --color-ink: #2b2118;
   --color-cream: #f3ead8;
   --color-gold: #c9a45c;
+  --color-gold-text: #8f7034;
   --color-gold-bright: #e2bd6b;
   --color-gold-card: #b8924a;
   --color-card: #faf6ee;
-  --color-ink: #2b2118;
+  --color-blue: #1f3c74;
 
-  --color-tier-s: #6a1824;
-  --color-tier-a: #7a3322;
-  --color-tier-b: #74561f;
-  --color-tier-c: #4b552c;
-  --color-tier-d: #2f4f4b;
-  --color-tier-f: #3b4252;
+  /* Tier tints: warm and a step lighter so each reads against the blue. */
+  --color-tier-s: #9e2a36;
+  --color-tier-a: #b0532e;
+  --color-tier-b: #a8842f;
+  --color-tier-c: #74813f;
+  --color-tier-d: #4d8178;
+  --color-tier-f: #6e7080;
 }
 
 :root {
-  --panel-border: rgba(201, 164, 92, 0.4);
+  --panel-border: rgba(201, 164, 92, 0.6);
+  --row-divider: rgba(201, 164, 92, 0.3);
   /* 16px + 52px button + 16px + 1px border, plus the home-indicator inset */
   --submit-bar: calc(85px + env(safe-area-inset-bottom));
 }
 
 html {
-  background: var(--color-walnut);
-  color: var(--color-cream);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-body);
   -webkit-text-size-adjust: 100%;
 }
@@ -37,9 +41,8 @@ html {
 body {
   min-height: 100dvh;
   background:
-    radial-gradient(ellipse 120% 90% at 50% 35%, rgba(201, 164, 92, 0.05) 0%, transparent 55%),
-    radial-gradient(ellipse 140% 110% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.45) 100%),
-    var(--color-walnut);
+    radial-gradient(ellipse 120% 90% at 50% 30%, rgba(255, 253, 246, 0.7) 0%, transparent 60%),
+    var(--color-paper);
   background-attachment: fixed;
 }
 
@@ -48,18 +51,20 @@ h2,
 h3 {
   font-family: var(--font-display);
   font-weight: 600;
-  color: var(--color-gold);
+  color: var(--color-gold-text);
 }
 
 a {
-  color: var(--color-gold);
+  color: var(--color-gold-text);
   text-decoration: none;
 }
 a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+h1 a,
 h1 a:hover {
+  color: inherit;
   text-decoration: none;
 }
 
@@ -75,19 +80,19 @@ h1 a:hover {
   padding: 0.6rem 1.75rem;
   border: 1px solid var(--color-gold);
   background: var(--color-gold);
-  color: var(--color-walnut);
+  color: var(--color-ink);
   border-radius: 6px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 .btn:hover:not(:disabled) {
-  background: var(--color-gold-bright);
-  border-color: var(--color-gold-bright);
+  background: #d4b26c;
+  border-color: #d4b26c;
 }
 .btn:disabled {
   background: transparent;
-  border-color: rgba(201, 164, 92, 0.4);
-  color: rgba(243, 234, 216, 0.5);
+  border-color: var(--color-gold);
+  color: rgba(43, 33, 24, 0.45);
   cursor: not-allowed;
 }
 
@@ -95,8 +100,8 @@ h1 a:hover {
   width: 100%;
   font: inherit;
   font-size: 1rem;
-  color: var(--color-cream);
-  background: var(--color-panel);
+  color: var(--color-ink);
+  background: #fffdf8;
   border: 1px solid var(--panel-border);
   border-radius: 6px;
   padding: 0.65rem 0.8rem;
@@ -117,8 +122,8 @@ h1 a:hover {
   display: flex;
   justify-content: center;
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
-  background: rgba(23, 18, 15, 0.95);
-  border-top: 1px solid var(--panel-border);
+  background: rgba(245, 239, 226, 0.95);
+  border-top: 1px solid var(--color-gold);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -128,7 +133,7 @@ h1 a:hover {
   padding: 0 1.5rem;
   border-radius: 8px;
   font-size: 1.15rem;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 18px rgba(201, 164, 92, 0.18);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 .submit-bar .btn:disabled {
   box-shadow: none;
@@ -140,10 +145,11 @@ h1 a:hover {
   transform: translateX(-50%);
   max-width: calc(100% - 32px);
   padding: 0.35rem 0.9rem;
-  background: var(--color-panel);
-  border: 1px solid var(--panel-border);
+  background: var(--color-paper);
+  border: 1px solid var(--color-gold);
   border-radius: 6px;
   text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 @media (min-width: 768px) {
   .submit-bar .btn {
@@ -151,23 +157,46 @@ h1 a:hover {
     min-width: 260px;
   }
 }
-/* Reserve the bar's height so the scrolling columns end above it. */
+/* Reserve the bar's height so the scrolling areas end above it. */
 .with-submit-bar {
   padding-bottom: var(--submit-bar);
 }
 
-/* ---- Panels ---- */
+/* ---- Ranking board layout ---- */
 
-.tier-row {
-  --tint: var(--color-panel);
+.board {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  background: var(--color-panel);
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.board-tiers {
+  flex: 1;
+  min-height: 0;
+}
+.account-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-top: 0.5rem;
+}
+
+/* ---- Blue ranking panels ---- */
+
+.tier-panel {
+  background: var(--color-blue);
   border: 1px solid var(--panel-border);
-  border-radius: 6px;
-  overflow: hidden;
+  border-radius: 8px;
+}
+.tier-row {
+  --tint: var(--color-blue);
+  display: flex;
 }
 .tier-row + .tier-row {
-  margin-top: 0.25rem;
+  border-top: 1px solid var(--row-divider);
 }
 .tier-label {
   flex: 0 0 44px;
@@ -180,7 +209,14 @@ h1 a:hover {
   font-size: 1.6rem;
   font-weight: 700;
   line-height: 1;
-  border-right: 1px solid var(--panel-border);
+  border-right: 1px solid var(--row-divider);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.tier-row:first-child .tier-label {
+  border-top-left-radius: 7px;
+}
+.tier-row:last-child .tier-label {
+  border-bottom-left-radius: 7px;
 }
 .tier-cards {
   flex: 1;
@@ -206,9 +242,9 @@ h1 a:hover {
   align-content: start;
   gap: 0.5rem;
   padding: 0.5rem;
-  background: var(--color-panel);
+  background: var(--color-blue);
   border: 1px solid var(--panel-border);
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 .scroll-col {
@@ -226,7 +262,7 @@ h1 a:hover {
   color: var(--color-ink);
   border: 2px solid var(--color-gold-card);
   border-radius: 6px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -237,7 +273,7 @@ h1 a:hover {
 @media (hover: hover) {
   .card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
   }
 }
 .card:focus-visible {
@@ -286,26 +322,27 @@ h1 a:hover {
   outline: 3px solid var(--color-gold-bright);
   outline-offset: 2px;
   box-shadow:
-    0 0 20px 5px rgba(226, 189, 107, 0.55),
-    0 4px 14px rgba(0, 0, 0, 0.45);
+    0 0 0 6px rgba(226, 189, 107, 0.35),
+    0 0 22px 8px rgba(242, 205, 120, 0.7),
+    0 4px 14px rgba(0, 0, 0, 0.35);
 }
 .placing .tier-row,
 .placing .pool {
   cursor: pointer;
 }
 @media (hover: hover) {
-  .placing .tier-row:hover,
+  .placing .tier-row:hover .tier-cards,
   .placing .pool:hover {
-    border-color: var(--color-gold);
+    background-color: rgba(201, 164, 92, 0.12);
   }
 }
 
-/* Playback marker */
+/* Playback marker, inside the card's top-right corner. */
 .card.is-playing::after,
 .card.is-paused::after {
   position: absolute;
-  top: -0.55rem;
-  right: -0.55rem;
+  top: 4px;
+  right: 4px;
   z-index: 2;
   width: 1.5rem;
   height: 1.5rem;
@@ -313,11 +350,11 @@ h1 a:hover {
   place-items: center;
   border-radius: 999px;
   background: var(--color-gold-bright);
-  color: var(--color-walnut);
-  border: 1px solid var(--color-walnut);
+  color: var(--color-ink);
+  border: 1px solid var(--color-gold-text);
   font-size: 0.7rem;
   line-height: 1;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 .card.is-playing::after {
   content: '▶';
@@ -339,8 +376,39 @@ h1 a:hover {
 
 /* ---- Phone ---- */
 @media (max-width: 767px) {
-  /* Cards placed in a tier on the ranking board become number chips. */
+  /* Account line sits in a small row under the title. */
+  .account-line {
+    order: -1;
+    padding: 0 0 0.5rem;
+  }
+
+  /* Tiers take the space; all six rows share the height and scroll sideways. */
+  .board-tiers {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .board-tiers .tier-row {
+    flex: 1 1 0;
+    min-height: 48px;
+  }
+  .board-tiers .tier-cards {
+    flex-wrap: nowrap;
+    align-items: center;
+    align-content: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    min-height: 0;
+    padding: 0.5rem;
+    scrollbar-width: none;
+  }
+  .board-tiers .tier-cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Placed cards become number chips. */
   [data-tier] .card {
+    flex: none;
     height: 40px;
     min-width: 2.75rem;
     padding: 0 0.6rem;
@@ -363,11 +431,47 @@ h1 a:hover {
   }
   [data-tier] .card.is-playing::after,
   [data-tier] .card.is-paused::after {
-    width: 1.15rem;
-    height: 1.15rem;
+    width: 1.1rem;
+    height: 1.1rem;
     top: -0.45rem;
     right: -0.45rem;
-    font-size: 0.55rem;
+    font-size: 0.5rem;
+  }
+  [data-tier] .card.is-paused::after {
+    font-size: 0.4rem;
+  }
+
+  /* Unranked pool: one horizontal strip above the submit bar. */
+  .board .pool {
+    flex: none;
+    height: 124px;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    transition: height 0.2s ease;
+  }
+  .board .pool::-webkit-scrollbar {
+    display: none;
+  }
+  .board .pool.is-empty {
+    height: 2.75rem;
+  }
+  .board .pool .card {
+    flex: none;
+    width: 7.5rem;
+  }
+  .board .pool .card img {
+    height: 64px;
+  }
+  .board .pool .card-text {
+    display: block;
+    max-height: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* Results cards on phones. */
@@ -377,11 +481,20 @@ h1 a:hover {
   [data-result-tier] .card img {
     height: 64px;
   }
-
 }
 
 /* ---- Laptop ---- */
 @media (min-width: 768px) {
+  .board {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1rem;
+  }
+  .board-tiers,
+  .board .pool {
+    min-height: 0;
+    overflow-y: auto;
+  }
   .tier-label {
     flex-basis: 4rem;
     font-size: 2.5rem;
@@ -429,43 +542,48 @@ h1 a:hover {
   padding: 0.6rem 1.15rem;
   font-family: var(--font-display);
   font-size: 1rem;
-  color: rgba(243, 234, 216, 0.7);
-  background: #110d0b;
+  color: var(--color-ink);
+  background: var(--color-paper-dark);
   border: 1px solid var(--panel-border);
   border-radius: 8px 8px 0 0;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 .folder-tab:hover {
-  background: #1b1511;
-  color: var(--color-cream);
+  background: #f0e8d6;
 }
 .folder-tab:focus-visible {
-  outline: 2px solid var(--color-gold-bright);
-  outline-offset: -3px;
+  outline: 2px solid var(--color-gold);
+  outline-offset: -4px;
 }
 .folder-tab[aria-selected='true'] {
   margin-top: 0;
   /* Same box height as inactive tabs plus the 4px lift; the missing bottom border covers the panel edge. */
   padding: calc(0.6rem + 2px) 1.15rem calc(0.6rem + 1px);
   color: var(--color-cream);
-  background: var(--color-panel);
+  background: var(--color-blue);
   border-top: 3px solid var(--color-gold);
   border-bottom: 0;
 }
 .folder-panel {
   position: relative;
-  padding: 0.75rem;
-  background: var(--color-panel);
+  background: var(--color-blue);
   border: 1px solid var(--panel-border);
   border-radius: 8px;
+  color: var(--color-cream);
 }
-@media (min-width: 768px) {
-  .folder-panel {
-    padding: 1rem;
-  }
+.voters {
+  padding: 0.75rem 1rem;
 }
-/* Tier rows inside the panel sit on a slightly deeper ground so they read as rows. */
-.folder-panel .tier-row {
-  background: #1a1410;
+/* The tier list inside the folder panel shares its blue and border. */
+.tier-panel--flush {
+  border: 0;
+  border-top: 1px solid var(--row-divider);
+  border-radius: 0 0 8px 8px;
+}
+.tier-panel--flush .tier-row:first-child .tier-label {
+  border-top-left-radius: 0;
+}
+.voters[hidden] + .tier-panel--flush {
+  border-top: 0;
 }

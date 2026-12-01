@@ -47,7 +47,9 @@ export function initRanking() {
   }
 
   function updateSubmit() {
-    submitBtn.disabled = pool.querySelectorAll('[data-card]').length > 0;
+    const empty = pool.querySelectorAll('[data-card]').length === 0;
+    submitBtn.disabled = !empty;
+    pool.classList.toggle('is-empty', empty); // phone: strip collapses, tiers expand
   }
 
   function applyRanking(ranking: Ranking | null) {

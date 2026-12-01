@@ -21,7 +21,7 @@ const url = new URL(Astro.url.pathname, 'https://messiah.milettegillow.com').toS
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#17120f" />
+    <meta name="theme-color" content="#f5efe2" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <meta property="og:type" content="website" />
@@ -48,7 +48,7 @@ const url = new URL(Astro.url.pathname, 'https://messiah.milettegillow.com').toS
       rel="stylesheet"
     />
   </head>
-  <body class="font-body text-cream">
+  <body class="font-body text-ink">
     <div
       class:list={[
         'mx-auto px-3 sm:px-6',
@@ -59,7 +59,7 @@ const url = new URL(Astro.url.pathname, 'https://messiah.milettegillow.com').toS
     >
       <header class:list={['shrink-0 text-center', fullHeight ? 'mb-3' : 'mb-6']}>
         <h1 class="text-[1.6rem] leading-tight md:whitespace-nowrap md:text-[2.5rem]">
-          <a href="/" class="text-gold hover:no-underline">{siteTitle}</a>
+          <a href="/">{siteTitle}</a>
         </h1>
       </header>
       <slot />
