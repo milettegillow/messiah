@@ -385,116 +385,107 @@ h1 a:hover {
     padding: 0 0 0.5rem;
   }
 
-  /* Tiers take the space; all six rows share the height and scroll sideways. */
+  /* Tiers take the space; rows grow to fit their cards and the panel scrolls. */
   .board-tiers {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .board-tiers .tier-row {
-    flex: 1 1 0;
-    min-height: 48px;
-  }
-  .board-tiers .tier-cards {
-    flex-wrap: wrap;
-    align-items: center;
-    align-content: flex-start;
     overflow-x: hidden;
     overflow-y: auto;
-    min-height: 0;
-    padding: 0.5rem;
-    scrollbar-width: none;
   }
-  .board-tiers .tier-cards::-webkit-scrollbar {
-    display: none;
+  .tier-label {
+    align-items: flex-start;
+    padding-top: 0.6rem;
+  }
+  .tier-cards {
+    padding: 0.5rem;
+    min-height: 48px;
   }
 
-  /* Placed cards become number chips. */
-  [data-tier] .card {
+  /* Mini cards: thumbnail of the opening bars, number, short title. Used for
+     placed cards, the pool strip and the results tiers. */
+  [data-tier] .card,
+  .board .pool .card,
+  [data-result-tier] .card {
     flex: none;
-    height: 40px;
-    min-width: 2.75rem;
-    padding: 0 0.6rem;
-    align-items: center;
-    justify-content: center;
+    width: 84px;
   }
   [data-tier] .card img,
-  [data-tier] .card .card-title {
+  .board .pool .card img,
+  [data-result-tier] .card img {
+    height: 40px;
+    padding: 0;
+    object-fit: cover;
+    object-position: left top;
+  }
+  [data-tier] .card .card-text,
+  .board .pool .card .card-text,
+  [data-result-tier] .card .card-text {
+    display: block;
+    margin: 0.2rem 0.25rem 0.3rem;
+    max-height: none;
+    overflow: visible;
+    text-align: center;
+  }
+  [data-tier] .card .card-number,
+  .board .pool .card .card-number,
+  [data-result-tier] .card .card-number {
+    display: block;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  [data-tier] .card .card-title,
+  .board .pool .card .card-title,
+  [data-result-tier] .card .card-title {
     display: none;
   }
-  [data-tier] .card .card-text {
-    margin: 0;
-    max-height: none;
-    display: block;
-    overflow: visible;
-    white-space: nowrap;
+  [data-tier] .card .card-short,
+  .board .pool .card .card-short,
+  [data-result-tier] .card .card-short {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    max-height: 2.4em;
+    overflow: hidden;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    color: var(--color-ink);
   }
-  [data-tier] .card .card-number {
-    margin: 0 0.3em 0 0;
-    font-size: 1.0625rem;
-  }
-  [data-tier] .card .card-short {
-    display: inline;
+  [data-result-tier] .card .card-mean {
+    text-align: center;
+    font-size: 1rem;
+    padding: 0 0.25rem 0.3rem;
   }
   [data-tier] .card.is-playing::after,
-  [data-tier] .card.is-paused::after {
-    width: 1.1rem;
-    height: 1.1rem;
-    top: -0.45rem;
-    right: -0.45rem;
+  [data-tier] .card.is-paused::after,
+  .board .pool .card.is-playing::after,
+  .board .pool .card.is-paused::after,
+  [data-result-tier] .card.is-playing::after,
+  [data-result-tier] .card.is-paused::after {
+    top: 3px;
+    right: 3px;
+    width: 1.15rem;
+    height: 1.15rem;
     font-size: 0.5rem;
   }
-  [data-tier] .card.is-paused::after {
+  .card.is-paused::after {
     font-size: 0.4rem;
   }
 
   /* Unranked pool: one horizontal strip above the submit bar. */
   .board .pool {
     flex: none;
-    height: 124px;
     display: flex;
     flex-wrap: nowrap;
     align-items: stretch;
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
-    transition: height 0.2s ease;
   }
   .board .pool::-webkit-scrollbar {
     display: none;
   }
   .board .pool.is-empty {
     height: 2.75rem;
-  }
-  .board .pool .card {
-    flex: none;
-    width: 7.5rem;
-  }
-  .board .pool .card img {
-    height: 64px;
-  }
-  .board .pool .card-title,
-  [data-result-tier] .card-title {
-    display: none;
-  }
-  .board .pool .card-short,
-  [data-result-tier] .card-short {
-    display: inline;
-  }
-  .board .pool .card-text {
-    display: block;
-    max-height: none;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* Results cards on phones. */
-  [data-result-tier] .card {
-    width: calc(50% - 0.1875rem);
-  }
-  [data-result-tier] .card img {
-    height: 64px;
   }
 }
 
