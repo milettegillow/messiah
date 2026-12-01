@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { movements } from '../data/movements';
+import { TIERS } from '../lib/tiers';
+---
+
+<Base>
+  <section id="step-email" class="mx-auto max-w-sm" hidden>
+    <form id="email-form" class="flex flex-col gap-3">
+      <label for="email" class="text-lg">Your email</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required class="field" />
+      <button type="submit" class="btn self-start">Continue</button>
+    </form>
+  </section>
+
+  <section id="step-name" class="mx-auto max-w-sm" hidden>
+    <form id="name-form" class="flex flex-col gap-3">
+      <label for="name" class="text-lg">Your name</label>
+      <input id="name" name="name" type="text" autocomplete="name" required maxlength="100" class="field" />
+      <button type="submit" class="btn self-start">Continue</button>
+    </form>
+  </section>
+
+  <section id="step-board" hidden>
+    <div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <p>
+        <span id="who"></span>
+        <a href="#" id="sign-out" class="ml-2">Not you?</a>
+      </p>
+      <a href="/results" id="results-link" hidden>Results</a>
+    </div>
+
+    <div id="tiers">
+      {
+        TIERS.map((t) => (
+          <div class={`tier-row tier-${t}`}>
+            <div class="tier-label">{t}</div>
+            <div class="tier-cards" data-tier={t} />
+          </div>
+        ))
+      }
+    </div>
+
+    <div id="pool" class="pool tier-cards mt-5">
+      {movements.map((m) => <Card movement={m} />)}
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-center gap-4">
+      <button id="submit" class="btn" disabled>Submit</button>
+      <p id="status" role="status"></p>
+    </div>
+  </section>
+
+  <p id="error" class="mt-4 text-center" role="alert" hidden></p>
+</Base>
+
+<script>
+  import { initRanking } from '../scripts/ranking';
+  initRanking();
+</script>

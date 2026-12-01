@@ -1,0 +1,17 @@
+---
+import type { Movement } from '../data/movements';
+
+interface Props {
+  movement: Movement;
+}
+
+const { movement: m } = Astro.props;
+---
+
+<div class="card" data-card data-id={m.id} role="button" tabindex="0" aria-label={`${m.number} ${m.title}`}>
+  <img src={m.image} alt="" loading="lazy" decoding="async" draggable="false" />
+  <div class="card-text">
+    <span class="card-number">{m.number}</span>
+    <span>{m.title}</span>
+  </div>
+</div>

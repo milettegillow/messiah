@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { TIERS } from '../lib/tiers';
+---
+
+<Base title="Results · Messiah tier list">
+  <section id="results" hidden>
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div role="tablist" class="flex gap-5" id="tabs">
+        <button class="tab" role="tab" data-group="all" aria-selected="true">Everyone</button>
+        <button class="tab" role="tab" data-group="choir" aria-selected="false" hidden>Le Concert d'Astrée only</button>
+      </div>
+      <a href="/">Change my ranking</a>
+    </div>
+
+    <p id="voters" class="mb-3"></p>
+
+    <div id="result-tiers">
+      {
+        TIERS.map((t) => (
+          <div class={`tier-row tier-${t}`}>
+            <div class="tier-label">{t}</div>
+            <div class="tier-cards" data-result-tier={t} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+  <p id="error" class="mt-4 text-center" role="alert" hidden></p>
+</Base>
+
+<script>
+  import { initResults } from '../scripts/results';
+  initResults();
+</script>
