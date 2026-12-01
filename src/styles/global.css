@@ -82,7 +82,7 @@ h1 a:hover {
   border: 1px solid var(--color-gold);
   background: var(--color-gold);
   color: var(--color-ink);
-  border-radius: 6px;
+  border-radius: 0;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
@@ -104,7 +104,7 @@ h1 a:hover {
   color: var(--color-ink);
   background: #fffdf8;
   border: 1px solid var(--panel-border);
-  border-radius: 6px;
+  border-radius: 0;
   padding: 0.65rem 0.8rem;
 }
 .field:focus {
@@ -132,7 +132,7 @@ h1 a:hover {
   width: 100%;
   height: 52px;
   padding: 0 1.5rem;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 1.15rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
@@ -148,7 +148,7 @@ h1 a:hover {
   padding: 0.35rem 0.9rem;
   background: var(--color-paper);
   border: 1px solid var(--color-gold);
-  border-radius: 6px;
+  border-radius: 0;
   text-align: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
@@ -190,7 +190,7 @@ h1 a:hover {
 .tier-panel {
   background: var(--color-parchment);
   border: 1px solid var(--panel-border);
-  border-radius: 8px;
+  border-radius: 0;
 }
 .tier-row {
   --tint: var(--color-parchment);
@@ -212,12 +212,6 @@ h1 a:hover {
   line-height: 1;
   border-right: 1px solid var(--row-divider);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-.tier-row:first-child .tier-label {
-  border-top-left-radius: 7px;
-}
-.tier-row:last-child .tier-label {
-  border-bottom-left-radius: 7px;
 }
 .tier-cards {
   flex: 1;
@@ -245,7 +239,7 @@ h1 a:hover {
   padding: 0.5rem;
   background: var(--color-parchment);
   border: 1px solid var(--panel-border);
-  border-radius: 8px;
+  border-radius: 0;
 }
 
 .scroll-col {
@@ -262,7 +256,7 @@ h1 a:hover {
   background: var(--color-card);
   color: var(--color-ink);
   border: 2px solid var(--color-gold-card);
-  border-radius: 6px;
+  border-radius: 0;
   box-shadow: 0 3px 10px rgba(60, 40, 10, 0.25);
   user-select: none;
   -webkit-user-select: none;
@@ -289,7 +283,7 @@ h1 a:hover {
   object-fit: contain;
   background: #fff;
   padding: 3px;
-  border-radius: 4px 4px 0 0;
+  border-radius: 0;
   border-bottom: 1px solid rgba(184, 146, 74, 0.5);
   pointer-events: none;
 }
@@ -392,26 +386,29 @@ h1 a:hover {
     overflow-y: auto;
   }
   .tier-label {
-    align-items: flex-start;
-    padding-top: 0.6rem;
+    flex-basis: 40px;
+    font-size: 1.5rem;
   }
+  /* Rows grow to fit their cards; nothing in a row clips. */
   .tier-cards {
-    padding: 0.5rem;
-    min-height: 48px;
+    gap: 4px;
+    padding: 4px;
+    min-height: 44px;
   }
 
   /* Mini cards: thumbnail of the opening bars, number, short title. Used for
-     placed cards, the pool strip and the results tiers. */
+     placed cards, the pool strip and the results tiers. About four fit a row. */
   [data-tier] .card,
   .board .pool .card,
   [data-result-tier] .card {
     flex: none;
-    width: 84px;
+    width: 76px;
+    padding: 4px;
   }
   [data-tier] .card img,
   .board .pool .card img,
   [data-result-tier] .card img {
-    height: 40px;
+    height: 36px;
     padding: 0;
     object-fit: cover;
     object-position: left top;
@@ -420,7 +417,7 @@ h1 a:hover {
   .board .pool .card .card-text,
   [data-result-tier] .card .card-text {
     display: block;
-    margin: 0.2rem 0.25rem 0.3rem;
+    margin: 3px 0 0;
     max-height: none;
     overflow: visible;
     text-align: center;
@@ -430,8 +427,8 @@ h1 a:hover {
   [data-result-tier] .card .card-number {
     display: block;
     margin: 0;
-    font-size: 1rem;
-    line-height: 1.2;
+    font-size: 0.95rem;
+    line-height: 1.15;
   }
   [data-tier] .card .card-title,
   .board .pool .card .card-title,
@@ -453,8 +450,8 @@ h1 a:hover {
   }
   [data-result-tier] .card .card-mean {
     text-align: center;
-    font-size: 1rem;
-    padding: 0 0.25rem 0.3rem;
+    font-size: 0.72rem;
+    padding: 2px 0 0;
   }
   [data-tier] .card.is-playing::after,
   [data-tier] .card.is-paused::after,
@@ -462,10 +459,10 @@ h1 a:hover {
   .board .pool .card.is-paused::after,
   [data-result-tier] .card.is-playing::after,
   [data-result-tier] .card.is-paused::after {
-    top: 3px;
-    right: 3px;
-    width: 1.15rem;
-    height: 1.15rem;
+    top: 2px;
+    right: 2px;
+    width: 1.1rem;
+    height: 1.1rem;
     font-size: 0.5rem;
   }
   .card.is-paused::after {
@@ -485,8 +482,12 @@ h1 a:hover {
   .board .pool::-webkit-scrollbar {
     display: none;
   }
+  .board .pool {
+    padding: 4px;
+    gap: 4px;
+  }
   .board .pool.is-empty {
-    height: 2.75rem;
+    height: 14px; /* thin line that still accepts a card dragged back down */
   }
 }
 
@@ -552,7 +553,7 @@ h1 a:hover {
   color: var(--color-ink);
   background: var(--color-paper-dark);
   border: 1px solid var(--panel-border);
-  border-radius: 8px 8px 0 0;
+  border-radius: 0;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
@@ -576,7 +577,7 @@ h1 a:hover {
   position: relative;
   background: var(--color-parchment);
   border: 1px solid var(--panel-border);
-  border-radius: 8px;
+  border-radius: 0;
   color: var(--color-ink);
 }
 .voters {
@@ -586,10 +587,7 @@ h1 a:hover {
 .tier-panel--flush {
   border: 0;
   border-top: 1px solid var(--row-divider);
-  border-radius: 0 0 8px 8px;
-}
-.tier-panel--flush .tier-row:first-child .tier-label {
-  border-top-left-radius: 0;
+  border-radius: 0;
 }
 .voters[hidden] + .tier-panel--flush {
   border-top: 0;

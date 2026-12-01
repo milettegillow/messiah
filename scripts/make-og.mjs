@@ -39,7 +39,7 @@ const bandHeight = size + 60;
 const tiles = tiers
   .map(([letter, color], i) => {
     const x = x0 + i * (size + gap);
-    return `<rect x="${x}" y="${y0}" width="${size}" height="${size}" rx="6" fill="${color}" stroke="#c9a45c" stroke-width="2"/>
+    return `<rect x="${x}" y="${y0}" width="${size}" height="${size}" fill="${color}" stroke="#c9a45c" stroke-width="2"/>
     ${text(letter, x + size / 2, y0 + size / 2 + 26, 76, '#f3ead8')}`;
   })
   .join('\n');
