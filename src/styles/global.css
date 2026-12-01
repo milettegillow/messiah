@@ -5,7 +5,7 @@
   --font-body: Georgia, 'Times New Roman', serif;
 
   --color-paper: #f5efe2;
-  --color-paper-dark: #e9dfc9;
+  --color-paper-dark: #efe6d2;
   --color-ink: #2b2118;
   --color-cream: #f3ead8;
   --color-gold: #c9a45c;
@@ -13,9 +13,10 @@
   --color-gold-bright: #e2bd6b;
   --color-gold-card: #b8924a;
   --color-card: #faf6ee;
-  --color-blue: #1f3c74;
+  --color-parchment: #e4d4ad;
+  --color-parchment-border: #b8924a;
 
-  /* Tier tints: warm and a step lighter so each reads against the blue. */
+  /* Tier tints: warm, mid-toned, with cream letters. */
   --color-tier-s: #9e2a36;
   --color-tier-a: #b0532e;
   --color-tier-b: #a8842f;
@@ -25,8 +26,8 @@
 }
 
 :root {
-  --panel-border: rgba(201, 164, 92, 0.6);
-  --row-divider: rgba(201, 164, 92, 0.3);
+  --panel-border: var(--color-parchment-border);
+  --row-divider: rgba(184, 146, 74, 0.4);
   /* 16px + 52px button + 16px + 1px border, plus the home-indicator inset */
   --submit-bar: calc(85px + env(safe-area-inset-bottom));
 }
@@ -184,15 +185,15 @@ h1 a:hover {
   padding-top: 0.5rem;
 }
 
-/* ---- Blue ranking panels ---- */
+/* ---- Parchment ranking panels ---- */
 
 .tier-panel {
-  background: var(--color-blue);
+  background: var(--color-parchment);
   border: 1px solid var(--panel-border);
   border-radius: 8px;
 }
 .tier-row {
-  --tint: var(--color-blue);
+  --tint: var(--color-parchment);
   display: flex;
 }
 .tier-row + .tier-row {
@@ -242,7 +243,7 @@ h1 a:hover {
   align-content: start;
   gap: 0.5rem;
   padding: 0.5rem;
-  background: var(--color-blue);
+  background: var(--color-parchment);
   border: 1px solid var(--panel-border);
   border-radius: 8px;
 }
@@ -262,7 +263,7 @@ h1 a:hover {
   color: var(--color-ink);
   border: 2px solid var(--color-gold-card);
   border-radius: 6px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 3px 10px rgba(60, 40, 10, 0.25);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -273,7 +274,7 @@ h1 a:hover {
 @media (hover: hover) {
   .card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 6px 16px rgba(60, 40, 10, 0.32);
   }
 }
 .card:focus-visible {
@@ -322,12 +323,12 @@ h1 a:hover {
 /* Selection (tap to place) */
 .card.is-selected {
   z-index: 1;
-  outline: 3px solid var(--color-gold-bright);
+  outline: 3px solid #a77d2c;
   outline-offset: 2px;
   box-shadow:
-    0 0 0 6px rgba(226, 189, 107, 0.35),
-    0 0 22px 8px rgba(242, 205, 120, 0.7),
-    0 4px 14px rgba(0, 0, 0, 0.35);
+    0 0 0 7px rgba(255, 251, 240, 0.85),
+    0 0 18px 9px rgba(167, 125, 44, 0.75),
+    0 3px 10px rgba(60, 40, 10, 0.25);
 }
 .placing .tier-row,
 .placing .pool {
@@ -336,7 +337,7 @@ h1 a:hover {
 @media (hover: hover) {
   .placing .tier-row:hover .tier-cards,
   .placing .pool:hover {
-    background-color: rgba(201, 164, 92, 0.12);
+    background-color: rgba(167, 125, 44, 0.12);
   }
 }
 
@@ -556,7 +557,7 @@ h1 a:hover {
   transition: background 0.15s, color 0.15s;
 }
 .folder-tab:hover {
-  background: #f0e8d6;
+  background: #f7f1e4;
 }
 .folder-tab:focus-visible {
   outline: 2px solid var(--color-gold);
@@ -566,22 +567,22 @@ h1 a:hover {
   margin-top: 0;
   /* Same box height as inactive tabs plus the 4px lift; the missing bottom border covers the panel edge. */
   padding: calc(0.6rem + 2px) 1.15rem calc(0.6rem + 1px);
-  color: var(--color-cream);
-  background: var(--color-blue);
+  color: var(--color-ink);
+  background: var(--color-parchment);
   border-top: 3px solid var(--color-gold);
   border-bottom: 0;
 }
 .folder-panel {
   position: relative;
-  background: var(--color-blue);
+  background: var(--color-parchment);
   border: 1px solid var(--panel-border);
   border-radius: 8px;
-  color: var(--color-cream);
+  color: var(--color-ink);
 }
 .voters {
   padding: 0.75rem 1rem;
 }
-/* The tier list inside the folder panel shares its blue and border. */
+/* The tier list inside the folder panel shares its parchment and border. */
 .tier-panel--flush {
   border: 0;
   border-top: 1px solid var(--row-divider);

@@ -32,7 +32,7 @@ const rowWidth = tiers.length * size + (tiers.length - 1) * gap;
 const x0 = (1200 - rowWidth) / 2;
 const y0 = 400;
 
-// Bärenreiter-blue band behind the tier letters, between the inner gold rules.
+// Deep parchment band behind the tier letters, between the inner gold rules.
 const bandTop = y0 - 30;
 const bandHeight = size + 60;
 
@@ -52,9 +52,9 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
     </radialGradient>
   </defs>
   <rect width="1200" height="630" fill="url(#paper)"/>
-  <rect x="43" y="${bandTop}" width="1114" height="${bandHeight}" fill="#1f3c74"/>
-  <line x1="43" y1="${bandTop}" x2="1157" y2="${bandTop}" stroke="#c9a45c" stroke-opacity="0.6" stroke-width="2"/>
-  <line x1="43" y1="${bandTop + bandHeight}" x2="1157" y2="${bandTop + bandHeight}" stroke="#c9a45c" stroke-opacity="0.6" stroke-width="2"/>
+  <rect x="43" y="${bandTop}" width="1114" height="${bandHeight}" fill="#e4d4ad"/>
+  <line x1="43" y1="${bandTop}" x2="1157" y2="${bandTop}" stroke="#b8924a" stroke-width="2"/>
+  <line x1="43" y1="${bandTop + bandHeight}" x2="1157" y2="${bandTop + bandHeight}" stroke="#b8924a" stroke-width="2"/>
   <rect x="28" y="28" width="1144" height="574" fill="none" stroke="#c9a45c" stroke-width="3"/>
   <rect x="42" y="42" width="1116" height="546" fill="none" stroke="#c9a45c" stroke-opacity="0.6" stroke-width="1"/>
   ${text('Rate the Messiah', 600, 168, 96, '#8f7034')}
