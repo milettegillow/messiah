@@ -12,6 +12,6 @@ const { movement: m } = Astro.props;
   <img src={m.image} alt="" loading="lazy" decoding="async" draggable="false" />
   <div class="card-text">
     <span class="card-number">{m.number}</span>
-    <span>{m.title}</span>
+    <span class="card-title">{m.title}</span>
   </div>
 </div>

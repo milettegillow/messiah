@@ -31,12 +31,13 @@ function cardFor(id: string, mean: number): HTMLElement {
   num.className = 'card-number';
   num.textContent = m.number;
   const title = document.createElement('span');
+  title.className = 'card-title';
   title.textContent = m.title;
-  const score = document.createElement('span');
+  const score = document.createElement('div');
   score.className = 'card-mean';
   score.textContent = mean.toFixed(1);
-  text.append(num, title, score);
-  el.appendChild(text);
+  text.append(num, title);
+  el.append(text, score);
   return el;
 }
 
