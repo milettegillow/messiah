@@ -86,15 +86,19 @@ h1 a:hover {
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
-.btn:hover:not(:disabled) {
+.btn:hover:not(:disabled):not([aria-disabled='true']) {
   background: #d4b26c;
   border-color: #d4b26c;
 }
-.btn:disabled {
+.btn:disabled,
+.btn[aria-disabled='true'] {
   background: transparent;
   border-color: var(--color-gold);
   color: rgba(43, 33, 24, 0.45);
   cursor: not-allowed;
+}
+.submit-bar .btn[aria-disabled='true'] {
+  cursor: pointer; /* tapping points at the cards still to place */
 }
 
 .field {
@@ -136,7 +140,7 @@ h1 a:hover {
   font-size: 1.15rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
-.submit-bar .btn:disabled {
+.submit-bar .btn[aria-disabled='true'] {
   box-shadow: none;
 }
 .submit-status:not(:empty) {
@@ -194,6 +198,7 @@ h1 a:hover {
 }
 .tier-row {
   --tint: var(--color-parchment);
+  position: relative;
   display: flex;
 }
 .tier-row + .tier-row {
@@ -324,14 +329,88 @@ h1 a:hover {
     0 0 18px 9px rgba(167, 125, 44, 0.75),
     0 3px 10px rgba(60, 40, 10, 0.25);
 }
+/* While a card is selected, every place it can go is outlined in gold and pulses gently. */
 .placing .tier-row,
-.placing .pool {
+.placing-from-tier .pool {
   cursor: pointer;
+  outline: 2px solid #a77d2c;
+  outline-offset: -2px;
+  animation: target-pulse 1.6s ease-in-out infinite;
+}
+.placing .tier-row .tier-cards {
+  background-color: rgba(201, 164, 92, 0.22);
+}
+.placing-from-tier .pool {
+  background-image: linear-gradient(rgba(201, 164, 92, 0.22), rgba(201, 164, 92, 0.22));
+}
+.placing .tier-row .tier-label {
+  box-shadow: inset 0 0 0 999px rgba(255, 236, 190, 0.22);
 }
 @media (hover: hover) {
-  .placing .tier-row:hover .tier-cards,
-  .placing .pool:hover {
-    background-color: rgba(167, 125, 44, 0.12);
+  .placing .tier-row:hover .tier-cards {
+    background-color: rgba(201, 164, 92, 0.38);
+  }
+  .placing-from-tier .pool:hover {
+    background-image: linear-gradient(rgba(201, 164, 92, 0.38), rgba(201, 164, 92, 0.38));
+  }
+}
+@keyframes target-pulse {
+  0%,
+  100% {
+    outline-color: rgba(167, 125, 44, 1);
+  }
+  50% {
+    outline-color: rgba(167, 125, 44, 0.4);
+  }
+}
+/* Dragging over a tier letter: that row will take the card. */
+.tier-row.is-drop-target {
+  outline: 2px solid #a77d2c;
+  outline-offset: -2px;
+}
+.tier-row.is-drop-target .tier-cards {
+  background-color: rgba(201, 164, 92, 0.3);
+}
+
+/* Submit tapped too early: the cards still to place flash gold. */
+.card.is-nudged {
+  animation: nudge 0.7s ease-in-out;
+}
+@keyframes nudge {
+  0%,
+  100% {
+    translate: 0;
+    box-shadow: 0 3px 10px rgba(60, 40, 10, 0.25);
+  }
+  15%,
+  45%,
+  75% {
+    translate: -3px 0;
+  }
+  30%,
+  60% {
+    translate: 3px 0;
+  }
+  25% {
+    box-shadow: 0 0 0 3px #e2bd6b, 0 0 16px 6px rgba(226, 189, 107, 0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .placing .tier-row,
+  .placing-from-tier .pool {
+    animation: none;
+  }
+  .card.is-nudged {
+    animation-name: nudge-still;
+  }
+  @keyframes nudge-still {
+    0%,
+    100% {
+      box-shadow: 0 3px 10px rgba(60, 40, 10, 0.25);
+    }
+    25% {
+      box-shadow: 0 0 0 3px #e2bd6b, 0 0 16px 6px rgba(226, 189, 107, 0.9);
+    }
   }
 }
 
@@ -368,8 +447,16 @@ h1 a:hover {
 .sortable-ghost {
   opacity: 0.35;
 }
+/* The card under the finger. Individual transform properties, because Sortable
+   positions it with an inline transform. */
+.sortable-fallback,
 .sortable-drag {
-  transform: rotate(2deg);
+  scale: 1.05;
+  rotate: 2deg;
+  box-shadow: 0 14px 30px rgba(60, 40, 10, 0.45);
+  pointer-events: none;
+  z-index: 1000;
+  cursor: grabbing;
 }
 
 /* ---- Phone ---- */
@@ -397,47 +484,35 @@ h1 a:hover {
   }
 
   /* Mini cards: thumbnail of the opening bars, number, short title. Used for
-     placed cards, the pool strip and the results tiers. About four fit a row. */
-  [data-tier] .card,
-  .board .pool .card,
-  [data-result-tier] .card {
+     every card on phone, including the drag clone Sortable puts on <body>. About four fit a row. */
+  .card {
     flex: none;
     width: 76px;
     padding: 4px;
   }
-  [data-tier] .card img,
-  .board .pool .card img,
-  [data-result-tier] .card img {
+  .card img {
     height: 36px;
     padding: 0;
     object-fit: cover;
     object-position: left top;
   }
-  [data-tier] .card .card-text,
-  .board .pool .card .card-text,
-  [data-result-tier] .card .card-text {
+  .card .card-text {
     display: block;
     margin: 3px 0 0;
     max-height: none;
     overflow: visible;
     text-align: center;
   }
-  [data-tier] .card .card-number,
-  .board .pool .card .card-number,
-  [data-result-tier] .card .card-number {
+  .card .card-number {
     display: block;
     margin: 0;
     font-size: 0.95rem;
     line-height: 1.15;
   }
-  [data-tier] .card .card-title,
-  .board .pool .card .card-title,
-  [data-result-tier] .card .card-title {
+  .card .card-title {
     display: none;
   }
-  [data-tier] .card .card-short,
-  .board .pool .card .card-short,
-  [data-result-tier] .card .card-short {
+  .card .card-short {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -448,17 +523,13 @@ h1 a:hover {
     line-height: 1.2;
     color: var(--color-ink);
   }
-  [data-result-tier] .card .card-mean {
+  .card .card-mean {
     text-align: center;
     font-size: 0.72rem;
     padding: 2px 0 0;
   }
-  [data-tier] .card.is-playing::after,
-  [data-tier] .card.is-paused::after,
-  .board .pool .card.is-playing::after,
-  .board .pool .card.is-paused::after,
-  [data-result-tier] .card.is-playing::after,
-  [data-result-tier] .card.is-paused::after {
+  .card.is-playing::after,
+  .card.is-paused::after {
     top: 2px;
     right: 2px;
     width: 1.1rem;
@@ -488,6 +559,10 @@ h1 a:hover {
   }
   .board .pool.is-empty {
     height: 14px; /* thin line that still accepts a card dragged back down */
+  }
+  /* A placed card is selected, so the strip is a target: give it room to tap. */
+  .placing-from-tier .board .pool.is-empty {
+    height: 44px;
   }
 }
 

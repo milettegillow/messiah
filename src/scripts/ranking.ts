@@ -8,25 +8,26 @@ import { canPlay, play, pause, stop, warmUp } from './player';
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const order = new Map(movementIds.map((id, i) => [id, i]));
+const TOTAL = movementIds.length;
 
 export function initRanking() {
-  const stepEmail = $('step-email');
-  const stepName = $('step-name');
+  const stepSignin = $('step-signin');
   const stepBoard = $('step-board');
   const errorEl = $('error');
   const pool = $('pool');
   const submitBtn = $<HTMLButtonElement>('submit');
   const statusEl = $('status');
   const resultsLink = $('results-link');
+  const nameInput = $<HTMLInputElement>('name');
+  const emailInput = $<HTMLInputElement>('email');
 
   let email = '';
   let name = '';
 
   function show(step: HTMLElement) {
-    for (const s of [stepEmail, stepName, stepBoard]) s.hidden = s !== step;
+    for (const s of [stepSignin, stepBoard]) s.hidden = s !== step;
     errorEl.hidden = true;
-    if (step === stepEmail) $<HTMLInputElement>('email').focus();
-    if (step === stepName) $<HTMLInputElement>('name').focus();
+    if (step === stepSignin) (nameInput.value ? emailInput : nameInput).focus();
   }
 
   function showError(message: string) {
@@ -46,10 +47,16 @@ export function initRanking() {
     items.forEach((el) => pool.appendChild(el));
   }
 
+  const unplaced = () => [...pool.querySelectorAll<HTMLElement>('[data-card]')];
+  let saving = false;
+
   function updateSubmit() {
-    const empty = pool.querySelectorAll('[data-card]').length === 0;
-    submitBtn.disabled = !empty;
-    pool.classList.toggle('is-empty', empty); // phone: strip collapses, tiers expand
+    const left = unplaced().length;
+    const complete = left === 0;
+    // Stays clickable while incomplete so a tap can point at the unplaced cards.
+    submitBtn.setAttribute('aria-disabled', String(!complete || saving));
+    submitBtn.textContent = complete ? 'Submit' : `${TOTAL - left} of ${TOTAL} placed`;
+    pool.classList.toggle('is-empty', complete); // phone: strip collapses, tiers expand
   }
 
   function applyRanking(ranking: Ranking | null) {
@@ -72,6 +79,25 @@ export function initRanking() {
     return ranking;
   }
 
+  /** Flash the cards still to place and bring the first into view. */
+  function nudgeUnplaced() {
+    const left = unplaced();
+    if (!left.length) return;
+    for (const card of left) {
+      card.classList.remove('is-nudged');
+      void card.offsetWidth; // restart the animation
+      card.classList.add('is-nudged');
+      card.addEventListener('animationend', () => card.classList.remove('is-nudged'), { once: true });
+    }
+    const first = left[0];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    pool.scrollTo({
+      left: first.offsetLeft - pool.offsetLeft - 4,
+      top: first.offsetTop - pool.offsetTop - 8,
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+  }
+
   // ---- Selection (tap to place) ----
 
   let selected: HTMLElement | null = null;
@@ -81,6 +107,8 @@ export function initRanking() {
     selected = card;
     selected?.classList.add('is-selected');
     stepBoard.classList.toggle('placing', !!selected);
+    // The pool is only a target for cards that are already in a tier.
+    stepBoard.classList.toggle('placing-from-tier', !!selected && selected.parentElement !== pool);
   }
 
   function place(target: HTMLElement) {
@@ -98,12 +126,39 @@ export function initRanking() {
   let lastDragEnd = 0;
   const recentlyDragged = () => dragging || Date.now() - lastDragEnd < 400;
 
+  // Last pointer position during a drag, so a drop on a tier letter can count for its row.
+  let pointer = { x: 0, y: 0 };
+  let labelRow: HTMLElement | null = null;
+
+  function rowLabelAt(x: number, y: number): HTMLElement | null {
+    const el = document.elementFromPoint(x, y);
+    return el?.closest<HTMLElement>('.tier-label')?.closest<HTMLElement>('[data-tier-row]') ?? null;
+  }
+
+  function trackPointer(x: number, y: number) {
+    pointer = { x, y };
+    const row = rowLabelAt(x, y);
+    if (row === labelRow) return;
+    labelRow?.classList.remove('is-drop-target');
+    labelRow = row;
+    labelRow?.classList.add('is-drop-target');
+  }
+
+  const onPointerMove = (e: PointerEvent) => trackPointer(e.clientX, e.clientY);
+  const onTouchMove = (e: TouchEvent) => {
+    const t = e.touches[0];
+    if (t) trackPointer(t.clientX, t.clientY);
+  };
+
   const sortableOptions: Sortable.Options = {
     group: 'tiers',
     animation: 150,
     delay: 180,
     delayOnTouchOnly: true,
-    touchStartThreshold: 5,
+    touchStartThreshold: 4,
+    forceFallback: true,
+    fallbackTolerance: 3,
+    fallbackOnBody: true,
     emptyInsertThreshold: 20,
     scroll: true,
     scrollSensitivity: 80,
@@ -112,10 +167,27 @@ export function initRanking() {
     ghostClass: 'sortable-ghost',
     chosenClass: 'sortable-chosen',
     dragClass: 'sortable-drag',
+    fallbackClass: 'sortable-fallback',
+    onChoose: (evt) => {
+      // Picked up: on touch this fires only after the hold delay.
+      if ((evt as Sortable.SortableEvent & { originalEvent?: Event }).originalEvent?.type !== 'mousedown') {
+        navigator.vibrate?.(10);
+      }
+    },
     onStart: () => {
       dragging = true;
+      select(null);
+      document.addEventListener('pointermove', onPointerMove, { passive: true });
+      document.addEventListener('touchmove', onTouchMove, { passive: true });
     },
-    onEnd: () => {
+    onEnd: (evt) => {
+      document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('touchmove', onTouchMove);
+      const row = rowLabelAt(pointer.x, pointer.y) ?? labelRow;
+      labelRow?.classList.remove('is-drop-target');
+      labelRow = null;
+      if (row) row.querySelector<HTMLElement>('[data-tier]')!.appendChild(evt.item);
+      if (evt.from === pool && evt.item.parentElement === pool) sortPool();
       dragging = false;
       lastDragEnd = Date.now();
       statusEl.textContent = '';
@@ -144,9 +216,10 @@ export function initRanking() {
     const card = target.closest<HTMLElement>('[data-card]');
     if (card) return tapCard(card);
     if (!selected) return;
+    // The whole row counts, tier letter included.
     const row = target.closest<HTMLElement>('[data-tier-row]');
     if (row) return place(row.querySelector<HTMLElement>('[data-tier]')!);
-    if (target.closest('#pool')) place(pool);
+    if (target.closest('#pool') && selected.parentElement !== pool) place(pool);
   }
 
   stepBoard.addEventListener('click', (e) => tap(e.target as HTMLElement));
@@ -166,10 +239,13 @@ export function initRanking() {
     warmUp();
   }
 
-  submitBtn.addEventListener('click', async () => {
+  submitBtn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    if (saving) return;
     const ranking = currentRanking();
-    if (Object.keys(ranking).length !== movementIds.length) return;
-    submitBtn.disabled = true;
+    if (Object.keys(ranking).length !== TOTAL) return nudgeUnplaced();
+    saving = true;
+    updateSubmit();
     statusEl.textContent = 'Saving…';
     try {
       const res = await fetch('/api/submit', {
@@ -182,49 +258,46 @@ export function initRanking() {
       window.location.href = '/results';
     } catch (err) {
       statusEl.textContent = err instanceof Error ? err.message : 'Could not save';
+      saving = false;
       updateSubmit();
     }
   });
 
   // ---- Sign-in ----
 
-  async function begin(candidate: string) {
+  async function begin(candidate: string, typedName?: string) {
     email = candidate;
     try {
-      const info = await lookup(email);
-      session.setEmail(email);
-      if (info.exists) {
-        name = info.name ?? '';
-        session.setName(name);
-        openBoard(info.ranking, true);
-      } else {
-        const saved = session.name();
-        if (saved) {
-          name = saved;
-          openBoard(null, false);
-        } else show(stepName);
+      const info = await lookup(email, typedName);
+      name = typedName || info.name || session.name() || '';
+      if (!name) {
+        // Remembered email but no name on record: ask for both.
+        emailInput.value = email;
+        return show(stepSignin);
       }
+      session.setEmail(email);
+      session.setName(name);
+      openBoard(info.ranking, info.exists);
     } catch {
-      show(stepEmail);
+      show(stepSignin);
       showError('Something went wrong. Please try again.');
     }
   }
 
-  $('email-form').addEventListener('submit', (e) => {
+  $('signin-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const value = normaliseEmail($<HTMLInputElement>('email').value);
-    if (!isValidEmail(value)) return showError('Please enter a valid email.');
-    session.setName('');
-    begin(value);
-  });
-
-  $('name-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const value = $<HTMLInputElement>('name').value.trim();
-    if (!value) return;
-    name = value;
-    session.setName(name);
-    openBoard(null, false);
+    const typedName = nameInput.value.trim();
+    const value = normaliseEmail(emailInput.value);
+    if (!typedName) {
+      nameInput.focus();
+      return showError('Please enter your name.');
+    }
+    if (!isValidEmail(value)) {
+      emailInput.focus();
+      return showError('Please enter a valid email.');
+    }
+    errorEl.hidden = true;
+    begin(value, typedName);
   });
 
   $('sign-out').addEventListener('click', (e) => {
@@ -234,12 +307,12 @@ export function initRanking() {
     email = '';
     name = '';
     applyRanking(null);
-    $<HTMLInputElement>('email').value = '';
-    $<HTMLInputElement>('name').value = '';
-    show(stepEmail);
+    nameInput.value = '';
+    emailInput.value = '';
+    show(stepSignin);
   });
 
   const stored = session.email();
   if (stored) begin(stored);
-  else show(stepEmail);
+  else show(stepSignin);
 }

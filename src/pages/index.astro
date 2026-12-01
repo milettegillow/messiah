@@ -6,19 +6,13 @@ import { TIERS } from '../lib/tiers';
 ---
 
 <Base fullHeight>
-  <section id="step-email" class="mx-auto w-full max-w-sm" hidden>
-    <form id="email-form" class="flex flex-col gap-3">
-      <label for="email" class="text-lg">Your email</label>
-      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required class="field" />
-      <button type="submit" class="btn self-start">Continue</button>
-    </form>
-  </section>
-
-  <section id="step-name" class="mx-auto w-full max-w-sm" hidden>
-    <form id="name-form" class="flex flex-col gap-3">
+  <section id="step-signin" class="mx-auto w-full max-w-sm" hidden>
+    <form id="signin-form" class="flex flex-col gap-3" novalidate>
       <label for="name" class="text-lg">Your name</label>
       <input id="name" name="name" type="text" autocomplete="name" required maxlength="100" class="field" />
-      <button type="submit" class="btn self-start">Continue</button>
+      <label for="email" class="mt-2 text-lg">Your email</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required class="field" />
+      <button type="submit" class="btn mt-2 self-start">Continue</button>
     </form>
   </section>
 
@@ -49,7 +43,7 @@ import { TIERS } from '../lib/tiers';
     </div>
 
     <div class="submit-bar">
-      <button id="submit" class="btn" disabled>Submit</button>
+      <button id="submit" class="btn" aria-disabled="true">0 of 21 placed</button>
       <p id="status" role="status" class="submit-status"></p>
     </div>
   </section>

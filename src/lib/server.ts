@@ -71,6 +71,11 @@ export async function saveVote(email: string, name: string, ranking: Ranking): P
   await tx.exec();
 }
 
+/** Creates or renames a voter. Results only count voters who have submitted a ranking. */
+export async function saveName(email: string, name: string): Promise<void> {
+  await redis().hset(voteKey(email), { name });
+}
+
 export async function computeResults(group: 'all' | 'choir'): Promise<ResultsResponse> {
   const r = redis();
   let emails = await r.smembers(VOTERS_KEY);

@@ -32,11 +32,12 @@ export const session = {
   },
 };
 
-export async function lookup(email: string): Promise<LookupResponse> {
+/** Pass a name to record it (sign-in); omit it to just read. */
+export async function lookup(email: string, name?: string): Promise<LookupResponse> {
   const res = await fetch('/api/lookup', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email }),
+    body: JSON.stringify(name ? { email, name } : { email }),
   });
   if (!res.ok) throw new Error(`Lookup failed (${res.status})`);
   return res.json();
