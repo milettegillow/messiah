@@ -3,10 +3,12 @@ import '../styles/global.css';
 
 interface Props {
   title?: string;
+  /** Fill the viewport without page scrolling; children scroll themselves. */
+  fullHeight?: boolean;
 }
 
-const { title = 'Messiah tier list' } = Astro.props;
-const siteTitle = 'Messiah tier list';
+const siteTitle = 'Rate the Messiah chorus numbers';
+const { title = siteTitle, fullHeight = false } = Astro.props;
 const description = "Rank every chorus in Handel's Messiah.";
 const ogImage = 'https://messiah.milettegillow.com/og.png';
 const url = new URL(Astro.url.pathname, 'https://messiah.milettegillow.com').toString();
@@ -47,12 +49,19 @@ const url = new URL(Astro.url.pathname, 'https://messiah.milettegillow.com').toS
     />
   </head>
   <body class="font-body text-ink">
-    <div class="mx-auto max-w-5xl px-3 pb-16 pt-6 sm:px-6 sm:pt-10">
-      <header class="mb-6 text-center">
-        <h1 class="text-4xl sm:text-5xl">
-          <a href="/" class="text-ink no-underline">Messiah tier list</a>
+    <div
+      class:list={[
+        'mx-auto px-3 sm:px-6',
+        fullHeight
+          ? 'flex h-dvh max-w-7xl flex-col overflow-hidden pb-2 pt-3 sm:pt-5'
+          : 'max-w-5xl pb-16 pt-6 sm:pt-10',
+      ]}
+    >
+      <header class:list={['text-center', fullHeight ? 'mb-3 shrink-0' : 'mb-6']}>
+        <h1 class:list={[fullHeight ? 'text-2xl sm:text-4xl' : 'text-3xl sm:text-5xl']}>
+          <a href="/" class="text-ink no-underline">{siteTitle}</a>
         </h1>
-        <hr class="rule mx-auto mt-4 max-w-md" />
+        <hr class:list={['rule mx-auto max-w-md', fullHeight ? 'mt-2 sm:mt-3' : 'mt-4']} />
       </header>
       <slot />
     </div>

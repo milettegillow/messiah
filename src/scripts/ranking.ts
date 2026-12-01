@@ -1,9 +1,9 @@
 import Sortable from 'sortablejs';
-import { movements, movementIds } from '../data/movements';
+import { movementIds } from '../data/movements';
 import { normaliseEmail, isValidEmail } from '../lib/email';
 import { isTier, type Ranking } from '../lib/tiers';
 import { lookup, session } from './session';
-import { canPlay, toggle, stop, warmUp } from './player';
+import { canPlay, play, pause, stop, warmUp } from './player';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -51,6 +51,7 @@ export function initRanking() {
   }
 
   function applyRanking(ranking: Ranking | null) {
+    select(null);
     for (const id of movementIds) {
       const tier = ranking?.[id];
       const target = tier && isTier(tier) ? tierLists.find((l) => l.dataset.tier === tier) : pool;
@@ -69,8 +70,31 @@ export function initRanking() {
     return ranking;
   }
 
+  // ---- Selection (tap to place) ----
+
+  let selected: HTMLElement | null = null;
+
+  function select(card: HTMLElement | null) {
+    selected?.classList.remove('is-selected');
+    selected = card;
+    selected?.classList.add('is-selected');
+    stepBoard.classList.toggle('placing', !!selected);
+  }
+
+  function place(target: HTMLElement) {
+    if (!selected) return;
+    target.appendChild(selected);
+    if (target === pool) sortPool();
+    select(null); // audio keeps playing
+    statusEl.textContent = '';
+    updateSubmit();
+  }
+
+  // ---- Drag and drop ----
+
   let dragging = false;
   let lastDragEnd = 0;
+  const recentlyDragged = () => dragging || Date.now() - lastDragEnd < 400;
 
   const sortableOptions: Sortable.Options = {
     group: 'tiers',
@@ -79,6 +103,10 @@ export function initRanking() {
     delayOnTouchOnly: true,
     touchStartThreshold: 5,
     emptyInsertThreshold: 20,
+    scroll: true,
+    scrollSensitivity: 80,
+    scrollSpeed: 15,
+    bubbleScroll: true,
     ghostClass: 'sortable-ghost',
     chosenClass: 'sortable-chosen',
     dragClass: 'sortable-drag',
@@ -96,23 +124,37 @@ export function initRanking() {
   for (const list of tierLists) Sortable.create(list, sortableOptions);
   Sortable.create(pool, { ...sortableOptions, sort: false, onAdd: sortPool });
 
-  // Tap to play. Ignore the click that follows a drag.
-  const onActivate = (el: HTMLElement) => {
-    if (dragging || Date.now() - lastDragEnd < 400) return;
-    if (canPlay(el.dataset.id!)) toggle(el.dataset.id!);
-  };
-  stepBoard.addEventListener('click', (e) => {
-    const card = (e.target as HTMLElement).closest<HTMLElement>('[data-card]');
-    if (card) onActivate(card);
-  });
+  // ---- Taps ----
+
+  function tapCard(card: HTMLElement) {
+    const id = card.dataset.id!;
+    if (selected === card) {
+      pause();
+      select(null);
+    } else {
+      select(card);
+      if (canPlay(id)) play(id);
+    }
+  }
+
+  function tap(target: HTMLElement) {
+    if (recentlyDragged()) return;
+    const card = target.closest<HTMLElement>('[data-card]');
+    if (card) return tapCard(card);
+    if (!selected) return;
+    const row = target.closest<HTMLElement>('[data-tier-row]');
+    if (row) return place(row.querySelector<HTMLElement>('[data-tier]')!);
+    if (target.closest('#pool')) place(pool);
+  }
+
+  stepBoard.addEventListener('click', (e) => tap(e.target as HTMLElement));
   stepBoard.addEventListener('keydown', (e) => {
     const card = (e.target as HTMLElement).closest<HTMLElement>('[data-card]');
     if (card && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
-      onActivate(card);
+      tapCard(card);
     }
   });
-  for (const m of movements) cards.get(m.id)!.classList.toggle('cursor-pointer', !!m.youtubeId);
 
   function openBoard(ranking: Ranking | null, submitted: boolean) {
     $('who').textContent = email;

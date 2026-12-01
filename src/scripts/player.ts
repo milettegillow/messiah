@@ -92,22 +92,18 @@ export function canPlay(id: string): boolean {
   return !!byId.get(id)?.youtubeId;
 }
 
-/** Toggle playback for a movement: play, pause, resume or switch. */
-export async function toggle(id: string) {
+/** Play a movement's clip, resuming if it is the paused one. No-op if already playing. */
+export async function play(id: string) {
   const m = byId.get(id);
   if (!m?.youtubeId) return;
 
   if (current?.id === id) {
-    if (current.playing) {
-      player?.pauseVideo();
-      stopWatch();
-      current = { id, playing: false };
-    } else {
+    if (!current.playing) {
       player?.playVideo();
       startWatch();
       current = { id, playing: true };
+      render();
     }
-    render();
     return;
   }
 
@@ -117,6 +113,20 @@ export async function toggle(id: string) {
   if (current?.id !== id) return; // switched while loading
   p.loadVideoById({ videoId: m.youtubeId, startSeconds: m.start, endSeconds: m.start + CLIP_SECONDS });
   startWatch();
+}
+
+export function pause() {
+  if (!current?.playing) return;
+  player?.pauseVideo?.();
+  stopWatch();
+  current = { id: current.id, playing: false };
+  render();
+}
+
+/** Toggle playback for a movement: play, pause, resume or switch. */
+export function toggle(id: string) {
+  if (current?.id === id && current.playing) pause();
+  else play(id);
 }
 
 /** Preload the API so the first tap starts quickly. */
