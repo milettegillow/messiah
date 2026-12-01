@@ -34,7 +34,10 @@ function cardFor(id: string, mean: number | null): HTMLElement {
   const title = document.createElement('span');
   title.className = 'card-title';
   title.textContent = m.title;
-  text.append(num, title);
+  const short = document.createElement('span');
+  short.className = 'card-short';
+  short.textContent = m.shortTitle;
+  text.append(num, title, short);
   el.appendChild(text);
 
   if (mean !== null) {

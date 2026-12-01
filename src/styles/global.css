@@ -309,6 +309,9 @@ h1 a:hover {
   font-weight: 700;
   margin-right: 0.25em;
 }
+.card-short {
+  display: none;
+}
 .card-mean {
   font-family: var(--font-display);
   font-weight: 700;
@@ -393,11 +396,11 @@ h1 a:hover {
     min-height: 48px;
   }
   .board-tiers .tier-cards {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
-    align-content: center;
-    overflow-x: auto;
-    overflow-y: hidden;
+    align-content: flex-start;
+    overflow-x: hidden;
+    overflow-y: auto;
     min-height: 0;
     padding: 0.5rem;
     scrollbar-width: none;
@@ -424,10 +427,14 @@ h1 a:hover {
     max-height: none;
     display: block;
     overflow: visible;
+    white-space: nowrap;
   }
   [data-tier] .card .card-number {
-    margin: 0;
+    margin: 0 0.3em 0 0;
     font-size: 1.0625rem;
+  }
+  [data-tier] .card .card-short {
+    display: inline;
   }
   [data-tier] .card.is-playing::after,
   [data-tier] .card.is-paused::after {
@@ -465,6 +472,14 @@ h1 a:hover {
   }
   .board .pool .card img {
     height: 64px;
+  }
+  .board .pool .card-title,
+  [data-result-tier] .card-title {
+    display: none;
+  }
+  .board .pool .card-short,
+  [data-result-tier] .card-short {
+    display: inline;
   }
   .board .pool .card-text {
     display: block;
