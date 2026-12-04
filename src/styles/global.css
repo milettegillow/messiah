@@ -568,9 +568,30 @@ h1 a:hover {
 
 /* ---- Laptop ---- */
 @media (min-width: 768px) {
+  :root {
+    --submit-bar: calc(69px + env(safe-area-inset-bottom)); /* 12 + 44 + 12 + 1 */
+    /* Mini card on laptop: 2px borders, 4px padding, 48px score, 3px gap, two-line label. Sized so six one-line rows fit a 1440x800 viewport. */
+    --mini-w: 118px;
+    --mini-pad: 4px;
+    --mini-img: 48px;
+    --mini-label: 0.9rem;
+    --mini-lh: 1.15;
+    --mini-h: calc(4px + 2 * var(--mini-pad) + var(--mini-img) + 3px + 2 * var(--mini-lh) * var(--mini-label));
+  }
+
+  .submit-bar {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .submit-bar .btn {
+    height: 44px;
+  }
+  .account-line {
+    padding-top: 0.25rem;
+  }
+
   .board {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 68fr) minmax(0, 32fr);
     gap: 1rem;
   }
   .board-tiers,
@@ -579,25 +600,69 @@ h1 a:hover {
     overflow-y: auto;
   }
   .tier-label {
-    flex-basis: 4rem;
-    font-size: 2.5rem;
+    flex-basis: 64px;
+    font-size: 2rem;
   }
+  /* A row fits one mini card plus 4px padding each side; more cards wrap. */
   .tier-cards {
-    gap: 0.5rem;
-    padding: 0.5rem;
-    min-height: calc(90px + 2.5rem + 4px + 1rem);
+    gap: 5px;
+    padding: 4px;
+    min-height: calc(var(--mini-h) + 8px);
   }
-  .tier-cards .card {
-    width: 150px;
+  .board .pool {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 5px;
+    padding: 6px;
+  }
+
+  /* Mini cards, as on phone but a little larger. Applies to every card, including
+     the drag clone Sortable puts on <body>. */
+  .card {
+    flex: none;
+    width: var(--mini-w);
+    padding: var(--mini-pad);
   }
   .card img {
-    height: 90px;
+    height: var(--mini-img);
+    padding: 0;
+    object-fit: cover;
+    object-position: left top;
   }
-  .card-text {
-    font-size: 0.9375rem;
+  .card .card-text {
+    display: -webkit-box;
+    margin: 3px 0 0;
+    max-height: calc(2em * var(--mini-lh));
+    font-size: var(--mini-label);
+    line-height: var(--mini-lh);
+    text-align: center;
   }
-  .pool {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  .card .card-number {
+    margin-right: 0.3em;
+  }
+  .card .card-title {
+    display: none;
+  }
+  .card .card-short {
+    display: inline;
+    color: var(--color-ink);
+  }
+  .card .card-mean {
+    text-align: center;
+    font-size: 0.85rem;
+    padding: 2px 0 0;
+  }
+  .card.is-playing::after,
+  .card.is-paused::after {
+    top: 3px;
+    right: 3px;
+    width: 1.3rem;
+    height: 1.3rem;
+    font-size: 0.6rem;
+  }
+  .card.is-paused::after {
+    font-size: 0.45rem;
   }
 }
 

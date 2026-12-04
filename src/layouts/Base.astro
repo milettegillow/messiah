@@ -53,12 +53,12 @@ const url = new URL(Astro.url.pathname, 'https://messiah.milettegillow.com').toS
       class:list={[
         'mx-auto px-2 sm:px-6',
         fullHeight
-          ? 'flex h-dvh max-w-7xl flex-col overflow-hidden pb-2 pt-3 sm:pt-5'
-          : 'max-w-5xl pb-16 pt-6 sm:pt-10',
+          ? 'flex h-dvh max-w-7xl flex-col overflow-hidden pb-2 pt-3 sm:pt-5 md:pt-2'
+          : 'max-w-5xl pb-16 pt-6 sm:pt-10 md:pt-6',
       ]}
     >
-      <header class:list={['shrink-0 text-center', fullHeight ? 'mb-3' : 'mb-6']}>
-        <h1 class="text-[1.6rem] leading-tight md:whitespace-nowrap md:text-[2.5rem]">
+      <header class:list={['shrink-0 text-center', fullHeight ? 'mb-3 md:mb-2' : 'mb-6 md:mb-4']}>
+        <h1 class="text-[1.6rem] leading-tight md:whitespace-nowrap md:text-[2rem]">
           <a href="/">{siteTitle}</a>
         </h1>
       </header>
