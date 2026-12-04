@@ -7,13 +7,21 @@ export function isTier(value: unknown): value is Tier {
   return typeof value === 'string' && (TIERS as readonly string[]).includes(value);
 }
 
-/** Consensus tier for a mean score. */
+/**
+ * Consensus cut-offs: the lowest mean score that earns each tier, highest first.
+ * Anything below the last cut-off is F.
+ */
+export const TIER_CUTOFFS: ReadonlyArray<readonly [Tier, number]> = [
+  ['S', 7],
+  ['A', 5.2],
+  ['B', 4],
+  ['C', 2.5],
+  ['D', 0],
+];
+
+/** Consensus tier for a mean score. Pass the unrounded mean, not the one-decimal display value. */
 export function tierForMean(mean: number): Tier {
-  if (mean >= 8.5) return 'S';
-  if (mean >= 5.5) return 'A';
-  if (mean >= 3) return 'B';
-  if (mean >= 1) return 'C';
-  if (mean >= -1.5) return 'D';
+  for (const [tier, min] of TIER_CUTOFFS) if (mean >= min) return tier;
   return 'F';
 }
 
